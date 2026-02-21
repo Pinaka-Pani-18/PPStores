@@ -9,6 +9,7 @@ import com.cts.ppstores.models.*;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.List;
 
 @Component
@@ -79,7 +80,15 @@ public class EntityDtoMapper {
         productDto.setName(product.getName());
         productDto.setDescription(product.getDescription());
         productDto.setPrice(product.getPrice());
-        productDto.setImageUrl(product.getImageUrl());
+
+        // convert stored bytes to a base64 data URL so frontend can render it directly
+        if (product.getImageData() != null && product.getImageData().length > 0) {
+            String base64 = Base64.getEncoder().encodeToString(product.getImageData());
+            productDto.setImageUrl("data:image/*;base64," + base64);
+        } else {
+            productDto.setImageUrl(null);
+        }
+
         productDto.setCategory(mapCategoryToDtoBasic(product.getCategory()));
         return productDto;
     }

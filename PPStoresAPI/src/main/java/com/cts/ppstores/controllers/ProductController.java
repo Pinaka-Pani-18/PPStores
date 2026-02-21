@@ -6,14 +6,11 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.cts.ppstores.dtos.ProductDto;
-import com.cts.ppstores.dtos.ProductRequestDto;
 import com.cts.ppstores.dtos.Response;
 import com.cts.ppstores.exceptions.InvalidCredentialsException;
 import com.cts.ppstores.services.interfaces.ProductService;
 
-import jakarta.validation.Valid;
-
+import java.io.IOException;
 import java.math.BigDecimal;
 
 @RestController
@@ -26,15 +23,19 @@ public class ProductController {
     @PostMapping("/create")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Response> createProduct(@RequestParam Long categoryId,
-            @RequestParam MultipartFile image,
-            @RequestParam String name,
-            @RequestParam String description,
-            @RequestParam BigDecimal price
-    ){
-      if (categoryId == null || image.isEmpty() || name.isEmpty() || description.isEmpty() || price == null){
-          throw new InvalidCredentialsException("All Fields are Required");
-      }
-      return ResponseEntity.ok(productService.createProduct(categoryId, image, name, description, price));
+                                                  @RequestParam MultipartFile image,
+                                                  @RequestParam String name,
+                                                  @RequestParam String description,
+                                                  @RequestParam BigDecimal price) {
+        if (categoryId == null || image == null || image.isEmpty() || name.isEmpty() || description.isEmpty() || price == null) {
+            throw new InvalidCredentialsException("All Fields are Required");
+        }
+        try {
+            byte[] imageBytes = image.getBytes();
+            return ResponseEntity.ok(productService.createProduct(categoryId, imageBytes, name, description, price));
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to read uploaded image", e);
+        }
     }
 
     @PutMapping("/update")
@@ -42,12 +43,20 @@ public class ProductController {
     public ResponseEntity<Response> updateProduct(
             @RequestParam Long productId,
             @RequestParam(required = false) Long categoryId,
-            @RequestParam(required = false)  MultipartFile image,
-            @RequestParam(required = false)  String name,
-            @RequestParam(required = false)  String description,
-            @RequestParam(required = false)  BigDecimal price
-    ){
-        return ResponseEntity.ok(productService.updateProduct(productId, categoryId, image, name, description, price));
+            @RequestParam(required = false) MultipartFile image,
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) String description,
+            @RequestParam(required = false) BigDecimal price
+    ) {
+        try {
+            byte[] imageBytes = null;
+            if (image != null && !image.isEmpty()) {
+                imageBytes = image.getBytes();
+            }
+            return ResponseEntity.ok(productService.updateProduct(productId, categoryId, imageBytes, name, description, price));
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to read uploaded image", e);
+        }
     }
 
     @DeleteMapping("/delete/{productId}")

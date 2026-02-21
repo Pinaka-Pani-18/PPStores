@@ -8,7 +8,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.cts.ppstores.aws.AwsS3Service;
 import com.cts.ppstores.dtos.ProductDto;
-import com.cts.ppstores.dtos.ProductRequestDto;
 import com.cts.ppstores.dtos.Response;
 import com.cts.ppstores.exceptions.NotFoundException;
 import com.cts.ppstores.mappers.EntityDtoMapper;
@@ -34,25 +33,23 @@ public class ProductServiceImpl implements ProductService {
     private final AwsS3Service awsS3Service;
 
     @Override
-    public Response createProduct(Long categoryId, MultipartFile image, String name, String description, BigDecimal price ) {
-    	
-    	log.info("Creating product in category ID {}: {}", categoryId, name);
-    	
-        Category category = categoryRepo.findById(categoryId).orElseThrow(()-> new NotFoundException("Category not found"));
-        
-        String productImageUrl = awsS3Service.saveImageToS3(image);
+    public Response createProduct(Long categoryId, byte[] imageData, String name, String description, BigDecimal price ) {
+
+        log.info("Creating product in category ID {}: {}", categoryId, name);
+
+        Category category = categoryRepo.findById(categoryId).orElseThrow(() -> new NotFoundException("Category not found"));
 
         Product product = new Product();
         product.setCategory(category);
         product.setPrice(price);
         product.setName(name);
         product.setDescription(description);
-        product.setImageUrl(productImageUrl);
+        product.setImageData(imageData);
 
         productRepo.save(product);
-        
+
         log.info("Product created successfully: {}", product);
-        
+
         return Response.builder()
                 .status(200)
                 .message("Product successfully created")
@@ -60,30 +57,25 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public Response updateProduct(Long productId, Long categoryId, MultipartFile image, String name, String description, BigDecimal price) {
-    	
-    	log.info("Updating product ID {}: categoryId={}, image={}, name={}, description={}, price={}", 
-                productId, categoryId, image, name, description, price);
-    	
-        Product product = productRepo.findById(productId).orElseThrow(()-> new NotFoundException("Product Not Found"));
+    public Response updateProduct(Long productId, Long categoryId, byte[] imageData, String name, String description, BigDecimal price) {
 
-        Category category = null;
-        
-        String productImageUrl = null;
+        log.info("Updating product ID {}: categoryId={}, name={}, description={}, price={}",
+                productId, categoryId, name, description, price);
 
-        if(categoryId != null ){
-             category = categoryRepo.findById(categoryId).orElseThrow(()-> new NotFoundException("Category not found"));
-        }
-        
-        if (image != null && !image.isEmpty()){
-            productImageUrl = awsS3Service.saveImageToS3(image);
+        Product product = productRepo.findById(productId).orElseThrow(() -> new NotFoundException("Product Not Found"));
+
+        if (categoryId != null) {
+            Category category = categoryRepo.findById(categoryId).orElseThrow(() -> new NotFoundException("Category not found"));
+            product.setCategory(category);
         }
 
-        if (category != null) product.setCategory(category);
+        if (imageData != null && imageData.length > 0) {
+            product.setImageData(imageData);
+        }
+
         if (name != null) product.setName(name);
         if (price != null) product.setPrice(price);
         if (description != null) product.setDescription(description);
-        if (productImageUrl != null) product.setImageUrl(productImageUrl);
 
         productRepo.save(product);
         

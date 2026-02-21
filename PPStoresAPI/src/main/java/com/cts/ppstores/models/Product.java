@@ -19,7 +19,11 @@ public class Product {
 
     private String name;
     private String description;
-    private String imageUrl;
+
+    @Lob
+    @Column(name = "image_data", columnDefinition = "LONGBLOB")
+    private byte[] imageData;
+
     private BigDecimal price;
 
     @ManyToOne(fetch = FetchType.LAZY)
