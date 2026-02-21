@@ -1,41 +1,39 @@
-import axios from "axios";
-import UtilService from "./UtilService";
+import axiosInstance from "./utils/Interceptor";
 
 class UserService {
-  static BASE_URL = `${UtilService.BASE_URL}/user`;
+  static BASE_URL = `${import.meta.env.VITE_BASE_URL}/user`;
 
   static getLoggedInUserInfo = async () => {
-    const response = await axios.get(`${this.BASE_URL}/my-info`, {
-      headers: UtilService.getHeader(),
-    });
+    const response = await axiosInstance.get(`${this.BASE_URL}/my-info`);
     return response.data;
   };
 
   static getAllUsers = async () => {
-    const response = await axios.get(`${this.BASE_URL}/get-all`, {
-      headers: UtilService.getHeader(),
-    });
+    const response = await axiosInstance.get(`${this.BASE_URL}/get-all`);
     return response.data;
   };
 
-  static alterRole = async (id) => {
-    const response = await axios.put(`${this.BASE_URL}/alterRole/${id}`, {
-      headers: UtilService.getHeader(),
-    });
+  static alterRole = async (id, role) => {
+    const response = await axiosInstance.put(
+      `${this.BASE_URL}/alterRole/${id}`,
+      {
+        role,
+      }
+    );
     return response.data;
   };
 
   static loadUserById = async (id) => {
-    const response = await axios.get(`${this.BASE_URL}/loadUserById/${id}`, {
-      headers: UtilService.getHeader(),
-    });
+    const response = await axiosInstance.get(
+      `${this.BASE_URL}/loadUserById/${id}`
+    );
     return response.data;
   };
 
   static eraseUser = async (id) => {
-    const response = await axios.delete(`${this.BASE_URL}/eraseUser/${id}`, {
-      headers: UtilService.getHeader(),
-    });
+    const response = await axiosInstance.delete(
+      `${this.BASE_URL}/eraseUser/${id}`
+    );
     return response.data;
   };
 }

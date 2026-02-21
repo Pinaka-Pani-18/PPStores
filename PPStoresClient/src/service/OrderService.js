@@ -1,45 +1,19 @@
 import axios from "axios";
-import UtilService from "./UtilService";
+import axiosInstance from "./utils/Interceptor";
 
 class OrderService {
-  static BASE_URL = "http://localhost:8081/order";
+  static BASE_URL = `${import.meta.env.VITE_BASE_URL}/order`;
 
   static createOrder = async (body) => {
-    const response = await axios.post(`${this.BASE_URL}/create`, body, {
-      headers: UtilService.getHeader(),
-    });
+    const response = await axiosInstance.post(`${this.BASE_URL}/create`, body);
     return response.data;
   };
 
-  static getAllOrders = async () => {
-    const response = await axios.get(`${this.BASE_URL}/filter`, {
-      headers: UtilService.getHeader(),
-    });
-    return response.data;
-  };
-
-  static getOrderItemById = async (itemId) => {
-    const response = await axios.get(`${this.BASE_URL}/filter`, {
-      headers: UtilService.getHeader(),
-      params: { itemId },
-    });
-    return response.data;
-  };
-
-  static getAllOrderItemsByStatus = async (status) => {
-    const response = await axios.get(`${this.BASE_URL}/filter`, {
-      headers: UtilService.getHeader(),
-      params: { status },
-    });
-    return response.data;
-  };
-
-  static updateOrderitemStatus = async (orderItemId, status) => {
-    const response = await axios.put(
-      `${this.BASE_URL}/update-item-status/${orderItemId}`,
+  static updateOrderStatus = async (orderItemId, status) => {
+    const response = await axiosInstance.put(
+      `${this.BASE_URL}/updateOrderStatus/${orderItemId}`,
       {},
       {
-        headers: UtilService.getHeader(),
         params: { status },
       }
     );
@@ -47,9 +21,21 @@ class OrderService {
   };
 
   static getAllOrdersByUser = async () => {
-    const response = await axios.get(`${this.BASE_URL}/getAllOrders`, {
-      headers: UtilService.getHeader(),
-    });
+    const response = await axiosInstance.get(
+      `${this.BASE_URL}/getAllOrdersByUser`
+    );
+    return response.data;
+  };
+
+  static getAllOrders = async () => {
+    const response = await axiosInstance.get(`${this.BASE_URL}/getAllOrders`);
+    return response.data;
+  };
+
+  static getOrderById = async (id) => {
+    const response = await axiosInstance.get(
+      `${this.BASE_URL}/getOrderById/${id}`
+    );
     return response.data;
   };
 }

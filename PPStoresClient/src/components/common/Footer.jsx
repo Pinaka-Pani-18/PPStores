@@ -1,12 +1,5 @@
-import React from "react";
-import {
-  FaFacebook,
-  FaTwitter,
-  FaInstagram,
-  FaLinkedin,
-  FaYoutube,
-} from "react-icons/fa";
 import { Link } from "react-router-dom";
+import { navigations, socialLinks } from "../../service/utils/Constants";
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -18,26 +11,15 @@ const Footer = () => {
           <div className="w-full md:w-1/4 mb-6 md:mb-0">
             <h2 className="text-xl font-semibold mb-4">Quick Links</h2>
             <ul className="space-y-2">
-              <li>
-                <Link to="/" className="hover:text-gray-400">
-                  Home
-                </Link>
-              </li>
-              <li>
-                <Link to="/shop" className="hover:text-gray-400">
-                  Shop
-                </Link>
-              </li>
-              <li>
-                <Link to="/about" className="hover:text-gray-400">
-                  About
-                </Link>
-              </li>
-              <li>
-                <Link to="/cart" className="hover:text-gray-400">
-                  Cart
-                </Link>
-              </li>
+              {navigations.map((item) => {
+                return (
+                  <li key={item.name}>
+                    <Link to={item.link} className="hover:text-gray-400">
+                      {item.name}
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           </div>
           <div className="w-full md:w-1/4 mb-6 md:mb-0">
@@ -66,41 +48,15 @@ const Footer = () => {
           <div className="w-full md:w-1/4">
             <h2 className="text-xl font-semibold mb-4">Follow Us</h2>
             <div className="flex justify-center md:justify-start space-x-4">
-              <Link
-                to
-                href="https://facebook.com"
-                className="text-white hover:text-gray-400"
-              >
-                <FaFacebook size={24} />
-              </Link>
-              <Link
-                to
-                href="https://twitter.com"
-                className="text-white hover:text-gray-400"
-              >
-                <FaTwitter size={24} />
-              </Link>
-              <Link
-                to
-                href="https://instagram.com"
-                className="text-white hover:text-gray-400"
-              >
-                <FaInstagram size={24} />
-              </Link>
-              <Link
-                to
-                href="https://linkedin.com"
-                className="text-white hover:text-gray-400"
-              >
-                <FaLinkedin size={24} />
-              </Link>
-              <Link
-                to
-                href="https://youtube.com"
-                className="text-white hover:text-gray-400"
-              >
-                <FaYoutube size={24} />
-              </Link>
+              {socialLinks.map((link, index) => (
+                <a
+                  key={index}
+                  href={link.href}
+                  className="text-white hover:text-gray-400"
+                >
+                  <link.icon size={24} />
+                </a>
+              ))}
             </div>
           </div>
         </div>

@@ -1,10 +1,9 @@
 const SmallBanner = ({ title, description, reverse, image }) => {
   return (
     <div
-      className={`flex items-center justify-between p-6 my-6 from-white via-customPrimary to-customPrimary shadow-lg ${
+      className={`flex items-center justify-between h-[25vh] p-6 my-6 from-white via-customPrimary to-customPrimary shadow-lg ${
         reverse ? "flex-row-reverse bg-gradient-to-l" : "bg-gradient-to-r"
       }`}
-      style={{ height: "25vh" }}
     >
       <div className="w-1/3 ml-10">
         <img

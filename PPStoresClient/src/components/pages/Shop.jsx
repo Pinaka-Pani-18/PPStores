@@ -5,8 +5,8 @@ import ProductService from "../../service/ProductService";
 import CategoryService from "../../service/CategoryService";
 
 const Loader = () => (
-  <div className="flex justify-center items-center h-screen">
-    <div className="w-16 h-16 border-4 border-t-4 border-blue-500 rounded-full animate-spin"></div>
+  <div className="flex justify-center h-screen">
+    <div className="w-16 h-16 border-4 border-t-4 border-customPrimary rounded-full animate-spin"></div>
   </div>
 );
 
@@ -58,14 +58,15 @@ const Shop = () => {
       }
       const allProducts = response.productList || [];
       setProducts(allProducts);
+      setLoading(false);
     } catch (error) {
+      setLoading(false);
+      setProducts([]);
       setError(
         error.response?.data?.message ||
           error.message ||
           "Unable to fetch products"
       );
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -74,11 +75,12 @@ const Shop = () => {
   };
 
   return (
-    <div className="pt-20 container mx-auto px-4">
+    <div className="container mx-auto pt-20 px-4">
       <SearchBar
         setProducts={setProducts}
         setError={setError}
         setSearchQuery={setSearchQuery}
+        searchQuery={searchQuery}
       />
       {searchQuery.length === 0 && (
         <div className="mb-4 flex justify-center">
@@ -110,7 +112,7 @@ const Shop = () => {
         />
       )}
       {error && (
-        <div className="flex justify-center">
+        <div className="flex justify-center h-64">
           <p className="text-red-500 text-2xl md:text-4xl text-center">
             {error}
           </p>

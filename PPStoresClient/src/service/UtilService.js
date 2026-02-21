@@ -1,6 +1,4 @@
 class UtilService {
-  static BASE_URL = "http://localhost:8081";
-
   static getHeader = () => {
     const token = sessionStorage.getItem("token");
     return {

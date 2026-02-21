@@ -1,26 +1,27 @@
-import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useCart } from "../context/CartContext";
+import CartContext from "../context/CartContext";
 import OrderService from "../../service/OrderService";
 import { FaMinus, FaPlus, FaTimes } from "react-icons/fa";
 import UtilService from "../../service/UtilService";
+import UserService from "../../service/UserService";
+import { cartTypes } from "../../service/utils/Constants";
+import { toast } from "react-toastify";
+import { useContext } from "react";
 
 const Cart = () => {
-  const { cart, dispatch } = useCart();
-  const [message, setMessage] = useState(null);
-  const [error, setError] = useState(false);
+  const { cart, dispatch } = useContext(CartContext);
   const navigate = useNavigate();
 
   const incrementItem = (product) => {
-    dispatch({ type: "INCREMENT_ITEM", payload: product });
+    dispatch({ type: cartTypes.INCREMENT, payload: product });
   };
 
   const decrementItem = (product) => {
     const cartItem = cart.find((item) => item.id === product.id);
     if (cartItem && cartItem.quantity > 1) {
-      dispatch({ type: "DECREMENT_ITEM", payload: product });
+      dispatch({ type: cartTypes.DECREMENT, payload: product });
     } else {
-      dispatch({ type: "REMOVE_ITEM", payload: product });
+      dispatch({ type: cartTypes.REMOVE, payload: product });
     }
   };
 
@@ -31,11 +32,16 @@ const Cart = () => {
 
   const handleCheckout = async () => {
     if (!UtilService.isAuthenticated()) {
-      setMessage("You need to login first before you can place an order");
-      setTimeout(() => {
-        setMessage("");
-        navigate("/login");
-      }, 3000);
+      toast.warn("You need to login first before you can place an order");
+      navigate("/login");
+      return;
+    }
+
+    const response = await UserService.getLoggedInUserInfo();
+
+    if (!response.user.address) {
+      toast.warn("You should add address first before placing an order");
+      navigate("/profile");
       return;
     }
 
@@ -51,25 +57,17 @@ const Cart = () => {
 
     try {
       const response = await OrderService.createOrder(orderRequest);
-      setMessage(response.message);
-
-      setTimeout(() => {
-        setMessage("");
-      }, 5000);
+      toast.success(response.message);
 
       if (response.status === 200) {
-        dispatch({ type: "CLEAR_CART" });
+        dispatch({ type: cartTypes.CLEAR });
       }
     } catch (error) {
-      setError(true);
-      setMessage(
+      toast.error(
         error.response?.data?.message ||
           error.message ||
           "Failed to place an order"
       );
-      setTimeout(() => {
-        setMessage("");
-      }, 3000);
     }
   };
 
@@ -78,20 +76,9 @@ const Cart = () => {
   };
 
   return (
-    <div className="cart-page flex flex-col items-center py-6 pt-14 sm:py-10">
-      <h1 className="text-3xl font-semibold mb-6">Cart</h1>
-      {message && (
-        <p
-          className={`response-message mb-4 ${
-            error ? "text-red-500" : "text-green-500"
-          }`}
-        >
-          {message}
-        </p>
-      )}
-
+    <div className="flex flex-col items-center pt-20">
       {cart.length === 0 ? (
-        <div className="flex flex-col items-center">
+        <div className="flex flex-col h-[85vh] items-center justify-center">
           <p className="text-xl mb-4">Your cart is empty</p>
           <button
             onClick={() => navigate("/shop")}
@@ -101,8 +88,8 @@ const Cart = () => {
           </button>
         </div>
       ) : (
-        <div className="w-full max-w-4xl flex flex-col lg:flex-row">
-          <div className="w-full lg:w-2/3">
+        <div className="w-full max-w-4xl flex flex-col md:flex-row">
+          <div className="w-full md:w-2/3">
             <ul className="space-y-6">
               {cart.map((item) => (
                 <li
@@ -139,25 +126,25 @@ const Cart = () => {
                       </button>
                     </div>
                     <span className="text-xl font-semibold">
-                      ${item.price.toFixed(2)}
+                      ₹{item.price.toFixed(2)}
                     </span>
                   </div>
                 </li>
               ))}
             </ul>
           </div>
-          <div className="w-full lg:w-1/3 lg:pl-6 mt-6 lg:mt-0 lg:fixed lg:right-0 lg:top-20">
-            <div className="order-summary p-4 border rounded-lg">
+          <div className="w-full md:w-1/3 lg:pl-6 mt-6 lg:mt-0">
+            <div className="p-4 border rounded-lg sticky top-20">
               <h2 className="text-2xl font-semibold mb-4">Order Summary</h2>
               <p className="text-lg mb-2">
-                Total Price: ${totalPrice.toFixed(2)}
+                Total Price: ₹{totalPrice.toFixed(2)}
               </p>
               <p className="text-lg mb-2">
-                Tax: ${(totalPrice * 0.1).toFixed(2)}
+                Tax: ₹{(totalPrice * 0.1).toFixed(2)}
               </p>
-              <p className="text-lg mb-2">Other Charges: $5.00</p>
+              <p className="text-lg mb-2">Other Charges: ₹5.00</p>
               <h3 className="text-xl font-semibold mt-4">
-                Grand Total: ${(totalPrice + totalPrice * 0.1 + 5).toFixed(2)}
+                Grand Total: ₹{(totalPrice + totalPrice * 0.1 + 5).toFixed(2)}
               </h3>
               <button
                 className="checkout-button bg-customPrimary text-white px-6 py-3 rounded-lg mt-4 w-full"

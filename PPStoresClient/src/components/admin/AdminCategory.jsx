@@ -1,11 +1,14 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
 import { FaEdit, FaPlus, FaTrash } from "react-icons/fa";
 import CategoryService from "../../service/CategoryService";
+import CategoryModal from "./CategoryModal";
+import { toast } from "react-toastify";
 
 const AdminCategory = () => {
   const [categories, setCategories] = useState([]);
-  const navigate = useNavigate();
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isEdit, setIsEdit] = useState(false);
+  const [selectedCategoryId, setSelectedCategoryId] = useState(null);
 
   useEffect(() => {
     fetchCategories();
@@ -20,8 +23,14 @@ const AdminCategory = () => {
     }
   };
 
-  const handleEdit = async (id) => {
-    navigate(`/admin/edit-category/${id}`);
+  const openModal = (edit = false, categoryId = null) => {
+    setIsEdit(edit);
+    setSelectedCategoryId(categoryId);
+    setIsModalOpen(true);
+  };
+
+  const closeModal = () => {
+    setIsModalOpen(false);
   };
 
   const handleDelete = async (id) => {
@@ -32,25 +41,26 @@ const AdminCategory = () => {
       try {
         await CategoryService.deleteCategory(id);
         fetchCategories();
+        toast.success("category deleted");
       } catch (error) {
-        console.log("Error deleting category by id");
+        toast.error("Error deleting category");
       }
     }
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100 p-4">
+    <div className="flex flex-col items-center min-h-screen px-4 pt-24">
       <div className="bg-white p-6 rounded shadow-md w-full max-w-lg">
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-2xl font-bold">Categories</h2>
           <button
-            onClick={() => navigate("/admin/add-category")}
+            onClick={() => openModal(false)}
             className="flex items-center px-4 py-2 bg-customPrimary text-white rounded"
           >
             <FaPlus className="mr-2" /> Add
           </button>
         </div>
-        <ul>
+        <ul className="overflow-y-scroll custom-scrollbar max-h-80 pr-2">
           {categories.map((category) => (
             <li
               key={category.id}
@@ -60,7 +70,7 @@ const AdminCategory = () => {
               <div className="flex space-x-2">
                 <button
                   className="px-4 py-2 bg-blue-500 text-white rounded flex items-center"
-                  onClick={() => handleEdit(category.id)}
+                  onClick={() => openModal(true, category.id)}
                 >
                   <FaEdit />
                 </button>
@@ -75,6 +85,13 @@ const AdminCategory = () => {
           ))}
         </ul>
       </div>
+      <CategoryModal
+        isOpen={isModalOpen}
+        closeModal={closeModal}
+        isEdit={isEdit}
+        categoryId={selectedCategoryId}
+        fetchCategories={fetchCategories}
+      />
     </div>
   );
 };

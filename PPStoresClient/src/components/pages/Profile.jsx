@@ -11,32 +11,31 @@ import {
   FaTimes,
 } from "react-icons/fa";
 import UserService from "../../service/UserService";
-import { useNavigate } from "react-router-dom";
-import OrderService from "../../service/OrderService";
+import ProfileOrderDetails from "../common/ProfileOrderDetails";
+import AddressModal from "../common/AddressModal";
 
-const ProfileComponent = () => {
+const Profile = () => {
   const [userInfo, setUserInfo] = useState(null);
-  const [orders, setOrders] = useState(null);
+  const [address, setAddress] = useState({
+    street: "",
+    city: "",
+    state: "",
+    zipCode: "",
+    country: "",
+  });
   const [error, setError] = useState(null);
-  const navigate = useNavigate();
+  const [isOrderModalOpen, setIsOrderModalOpen] = useState(false);
+  const [selectedOrder, setSelectedOrder] = useState(null);
+  const [isAddressModalOpen, setIsAddressModalOpen] = useState(false);
+  const [isEdit, setIsEdit] = useState(false);
 
   const fetchUserInfo = async () => {
     try {
       const response = await UserService.getLoggedInUserInfo();
       setUserInfo(response.user);
-    } catch (error) {
-      setError(
-        error.response?.data?.message ||
-          error.message ||
-          "Unable to fetch user info"
-      );
-    }
-  };
+      console.log(response.user);
 
-  const fetchOrdersByUser = async () => {
-    try {
-      const response = await OrderService.getAllOrdersByUser();
-      setOrders(response.orderList);
+      setAddress(response.user.address);
     } catch (error) {
       setError(
         error.response?.data?.message ||
@@ -47,15 +46,29 @@ const ProfileComponent = () => {
   };
 
   const handleAddressClick = () => {
-    navigate(userInfo.address ? "/edit-address" : "/add-address");
+    setIsEdit(!!userInfo.address);
+    setIsAddressModalOpen(true);
+  };
+
+  const openOrderModal = (order) => {
+    setSelectedOrder(order);
+    setIsOrderModalOpen(true);
+  };
+
+  const closeOrderModal = () => {
+    setIsOrderModalOpen(false);
+    setSelectedOrder(null);
+  };
+
+  const closeAddressModal = () => {
+    setIsAddressModalOpen(false);
   };
 
   useEffect(() => {
     fetchUserInfo();
-    fetchOrdersByUser();
   }, []);
 
-  if (!userInfo || !orders) {
+  if (!userInfo) {
     return <div>Loading...</div>;
   }
 
@@ -139,35 +152,57 @@ const ProfileComponent = () => {
               <h2 className="text-lg md:text-2xl font-bold mb-6 flex items-center text-customPrimary">
                 <FaHistory className="mr-2" /> Order History
               </h2>
-              <ul className="space-y-6">
-                {orders.map((order, index) => (
-                  <li
-                    key={order.id}
-                    className="flex justify-between items-center bg-gray-100 p-4 rounded-lg shadow-sm"
-                  >
-                    <div>
-                      <p className="text-gray-900 font-semibold">
-                        Order {index + 1} - {order.status}
-                      </p>
-                      <div className="flex items-center text-gray-600">
-                        <p className="pr-5">
-                          Total Products: {order.orderItemList.length}
+              {userInfo.orderList ? (
+                <ul className="space-y-6">
+                  {userInfo.orderList.map((order) => (
+                    <li
+                      key={order.id}
+                      className="flex justify-between items-center bg-gray-100 p-4 rounded-lg shadow-sm"
+                    >
+                      <div>
+                        <p className="text-gray-900 font-semibold">
+                          Order #{order.id} - {order.status}
                         </p>
-                        <p>Total Price: ${order.totalPrice.toFixed(2)}</p>
+                        <div className="flex items-center text-gray-600">
+                          <p className="pr-5">
+                            Total Products: {order.orderItemList.length}
+                          </p>
+                          <p>Total Price: ₹{order.totalPrice.toFixed(2)}</p>
+                        </div>
                       </div>
-                    </div>
-                    <button className="text-gray-700 hover:text-gray-900">
-                      <FaEye />
-                    </button>
-                  </li>
-                ))}
-              </ul>
+                      <button
+                        className="text-gray-700 hover:text-gray-900"
+                        onClick={() => openOrderModal(order)}
+                      >
+                        <FaEye />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p>No order has placed yet</p>
+              )}
             </div>
           </div>
         </div>
       )}
+      {selectedOrder && (
+        <ProfileOrderDetails
+          isOpen={isOrderModalOpen}
+          closeModal={closeOrderModal}
+          order={selectedOrder}
+        />
+      )}
+      <AddressModal
+        isOpen={isAddressModalOpen}
+        closeModal={closeAddressModal}
+        isEdit={isEdit}
+        fetchUserInfo={fetchUserInfo}
+        address={address}
+        setAddress={setAddress}
+      />
     </>
   );
 };
 
-export default ProfileComponent;
+export default Profile;

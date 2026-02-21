@@ -10,6 +10,7 @@ import {
 } from "react-icons/fa";
 import { Link, useNavigate } from "react-router-dom";
 import AuthService from "../../service/AuthService";
+import { toast } from "react-toastify";
 
 const Registration = () => {
   const [showPassword, setShowPassword] = useState(false);
@@ -19,8 +20,6 @@ const Registration = () => {
     phoneNumber: "",
     password: "",
   });
-  const [message, setMessage] = useState(null);
-  const [isError, setIsError] = useState(false);
 
   const navigate = useNavigate();
 
@@ -36,17 +35,13 @@ const Registration = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      setIsError(false);
       const response = await AuthService.registerUser(formData);
       if (response.status === 200) {
-        setMessage("User registered successfully");
-        setTimeout(() => {
-          navigate("/login");
-        }, 4000);
+        toast.success("User registered successfully");
+        navigate("/login");
       }
     } catch (error) {
-      setIsError(true);
-      setMessage(
+      toast.error(
         error.response?.data.message ||
           error.message ||
           "unable to register a user"
@@ -56,7 +51,7 @@ const Registration = () => {
 
   return (
     <div className="flex items-center justify-center min-h-screen pt-20 bg-gray-200">
-      <div className="flex flex-col m-4 md:flex-row bg-gradient-to-b from-customPrimary to-white via-customPrimary via-40% to-white to-40% md:bg-gradient-to-r  md:via-50% md:to-50% p-6 rounded-lg shadow-lg w-full max-w-3xl">
+      <div className="flex flex-col m-4 md:flex-row bg-gradient-to-b from-customPrimary via-customPrimary to-white via-40% to-40% md:bg-gradient-to-r  md:via-50% md:to-50% p-6 rounded-lg shadow-lg w-full max-w-3xl">
         <div className="w-full md:w-1/2 flex flex-col justify-center items-center p-4">
           <FaShoppingCart className="text-5xl text-white mb-3" />
           <h2 className="text-2xl font-bold mb-3 text-white">
@@ -133,15 +128,7 @@ const Registration = () => {
                 {showPassword ? <FaEyeSlash /> : <FaEye />}
               </button>
             </div>
-            {message && (
-              <p
-                className={`text-sm ${
-                  isError ? "text-red-600" : "text-green-500"
-                }`}
-              >
-                {message}
-              </p>
-            )}
+
             <button
               type="submit"
               className="w-full py-2 bg-customPrimary text-white rounded-lg"

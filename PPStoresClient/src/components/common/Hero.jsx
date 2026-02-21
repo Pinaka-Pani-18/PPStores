@@ -15,7 +15,7 @@ const Hero = () => {
   ];
 
   return (
-    <div className="flex flex-col lg:flex-row items-center justify-between p-8 bg-gray-100">
+    <div className="flex flex-col lg:flex-row items-center justify-between p-8">
       <div className="lg:w-1/2 w-full justify-items-center">
         <img
           src={heroImage}
@@ -34,16 +34,15 @@ const Hero = () => {
           your money. Experience a seamless and enjoyable shopping journey with
           us!
         </p>
-        <p className="text-lg text-orange-600 font-bold mb-6">
-          <ReactTypingEffect
-            text={dynamicTexts}
-            speed={100}
-            eraseSpeed={50}
-            eraseDelay={3000}
-            typingDelay={500}
-          />
-        </p>
-        <div className="flex space-x-4">
+        <ReactTypingEffect
+          text={dynamicTexts}
+          speed={100}
+          eraseSpeed={50}
+          eraseDelay={3000}
+          typingDelay={500}
+          className="text-lg text-orange-600 font-bold"
+        />
+        <div className="flex space-x-4 mt-6">
           <Link
             to="/shop"
             className="bg-customPrimary text-white px-4 py-2 rounded-md hover:bg-white hover:text-customPrimary border-customPrimary border-2 flex items-center"

@@ -1,15 +1,13 @@
 import axios from "axios";
-import UtilService from "./UtilService";
 
 class AuthService {
-  static BASE_URL = `${UtilService.BASE_URL}/auth`;
+  static BASE_URL = `${import.meta.env.VITE_BASE_URL}/auth`;
 
   static registerUser = async (registration) => {
     const response = await axios.post(
       `${this.BASE_URL}/register`,
       registration
     );
-    console.log("response: ", response);
 
     return response.data;
   };

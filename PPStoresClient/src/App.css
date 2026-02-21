@@ -1,3 +1,16 @@
 .react-multiple-carousel__arrow {
-  z-index: 10;
+  z-index: 5 !important;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #783b81;
+  border-radius: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #522258;
 }

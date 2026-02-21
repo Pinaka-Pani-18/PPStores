@@ -1,13 +1,11 @@
 import axios from "axios";
-import UtilService from "./UtilService";
+import axiosInstance from "./utils/Interceptor";
 
 class CategoryService {
-  static BASE_URL = `${UtilService.BASE_URL}/category`;
+  static BASE_URL = `${import.meta.env.VITE_BASE_URL}/category`;
 
   static createCategory = async (body) => {
-    const response = await axios.post(`${this.BASE_URL}/create`, body, {
-      headers: UtilService.getHeader(),
-    });
+    const response = await axiosInstance.post(`${this.BASE_URL}/create`, body);
     return response.data;
   };
 
@@ -24,22 +22,16 @@ class CategoryService {
   };
 
   static updateCategory = async (categoryId, body) => {
-    const response = await axios.put(
+    const response = await axiosInstance.put(
       `${this.BASE_URL}/update/${categoryId}`,
-      body,
-      {
-        headers: UtilService.getHeader(),
-      }
+      body
     );
     return response.data;
   };
 
   static deleteCategory = async (categoryId) => {
-    const response = await axios.delete(
-      `${this.BASE_URL}/delete/${categoryId}`,
-      {
-        headers: UtilService.getHeader(),
-      }
+    const response = await axiosInstance.delete(
+      `${this.BASE_URL}/delete/${categoryId}`
     );
     return response.data;
   };

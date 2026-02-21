@@ -1,16 +1,21 @@
 import axios from "axios";
 import UtilService from "./UtilService";
+import axiosInstance from "./utils/Interceptor";
 
 class ProductService {
-  static BASE_URL = "http://localhost:8081/product";
+  static BASE_URL = `${import.meta.env.VITE_BASE_URL}/product`;
 
   static addProduct = async (formData) => {
-    const response = await axios.post(`${this.BASE_URL}/create`, formData, {
-      headers: {
-        ...UtilService.getHeader(),
-        "Content-Type": "multipart/form-data",
-      },
-    });
+    const response = await axiosInstance.post(
+      `${this.BASE_URL}/create`,
+      formData,
+      {
+        headers: {
+          ...UtilService.getHeader(),
+          "Content-Type": "multipart/form-data",
+        },
+      }
+    );
     return response.data;
   };
 
@@ -51,11 +56,8 @@ class ProductService {
   };
 
   static deleteProduct = async (productId) => {
-    const response = await axios.delete(
-      `${this.BASE_URL}/delete/${productId}`,
-      {
-        headers: UtilService.getHeader(),
-      }
+    const response = await axiosInstance.delete(
+      `${this.BASE_URL}/delete/${productId}`
     );
     return response.data;
   };

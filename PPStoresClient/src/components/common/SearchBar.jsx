@@ -1,24 +1,24 @@
 import { useEffect, useState } from "react";
 import { FaSearch } from "react-icons/fa";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import ProductService from "../../service/ProductService";
 
-const SearchBar = ({ setProducts, setError, setSearchQuery }) => {
-  const [searchValue, setSearchValue] = useState("");
+const SearchBar = ({ setProducts, setError, setSearchQuery, searchQuery }) => {
   const navigate = useNavigate();
-  const location = useLocation();
+  // const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const handleSearchChange = (e) => {
-    setSearchValue(e.target.value);
     setSearchQuery(e.target.value);
   };
 
   const handleSearchSubmit = async (e) => {
     e.preventDefault();
-    if (searchValue.trim() === "") {
+    if (searchQuery.trim() === "") {
       navigate("/shop");
     } else {
-      navigate(`/shop/?search=${searchValue}`);
+      // navigate(`/shop/?search=${searchQuery}`);
+      setSearchParams({ search: searchQuery });
     }
   };
 
@@ -26,8 +26,9 @@ const SearchBar = ({ setProducts, setError, setSearchQuery }) => {
     const fetchProducts = async () => {
       try {
         let allProducts = [];
-        const queryparams = new URLSearchParams(location.search);
-        const searchItem = queryparams.get("search");
+        // const queryparams = new URLSearchParams(location.search);
+        // const searchItem = queryparams.get("search");
+        const searchItem = searchParams.get("search");
 
         if (searchItem) {
           const response = await ProductService.searchProducts(searchItem);
@@ -38,6 +39,7 @@ const SearchBar = ({ setProducts, setError, setSearchQuery }) => {
         }
         setProducts(allProducts);
       } catch (error) {
+        setProducts([]);
         setError(
           error.response?.data?.message ||
             error.message ||
@@ -50,7 +52,7 @@ const SearchBar = ({ setProducts, setError, setSearchQuery }) => {
   }, [location.search, setProducts, setError]);
 
   return (
-    <div className="flex items-center justify-center p-4 bg-gray-100">
+    <div className="flex items-center justify-center p-4">
       <form
         className="flex w-full max-w-md bg-white rounded-full overflow-hidden border-2 border-customPrimary"
         onSubmit={handleSearchSubmit}
@@ -59,7 +61,7 @@ const SearchBar = ({ setProducts, setError, setSearchQuery }) => {
           type="text"
           placeholder="Search products..."
           className="w-full px-4 py-3 border-0 focus:outline-none focus:ring-2 focus:ring-customPrimary"
-          value={searchValue}
+          value={searchQuery}
           onChange={handleSearchChange}
         />
         <button

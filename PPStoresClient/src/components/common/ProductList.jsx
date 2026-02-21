@@ -1,8 +1,9 @@
-import { useCart } from "../context/CartContext";
+import { useContext } from "react";
+import CartContext from "../context/CartContext";
 import Product from "./Product"; // Assuming you have a Product component
 
 const ProductList = ({ category, products }) => {
-  const { cart, dispatch } = useCart();
+  const { cart, dispatch } = useContext(CartContext);
 
   return (
     <div className="w-full p-4">

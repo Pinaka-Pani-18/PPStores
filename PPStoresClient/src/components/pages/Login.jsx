@@ -8,13 +8,12 @@ import {
 } from "react-icons/fa";
 import { Link, useNavigate } from "react-router-dom";
 import AuthService from "../../service/AuthService";
+import { toast } from "react-toastify";
 
 const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [message, setMessage] = useState(null);
-  const [isError, setIsError] = useState(false);
 
   const navigate = useNavigate();
 
@@ -32,19 +31,15 @@ const Login = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      setIsError(false);
       const response = await AuthService.loginUser({ email, password });
       if (response.status === 200) {
-        setMessage("User logged in successfully");
         sessionStorage.setItem("token", response.token);
         sessionStorage.setItem("role", response.role);
-        setTimeout(() => {
-          navigate("/home");
-        }, 4000);
+        toast.success("User logged in successfully");
+        navigate("/");
       }
     } catch (error) {
-      setIsError(true);
-      setMessage(
+      toast.error(
         error.response?.data.message ||
           error.message ||
           "unable to login a user"
@@ -106,15 +101,7 @@ const Login = () => {
                 {showPassword ? <FaEyeSlash /> : <FaEye />}
               </button>
             </div>
-            {message && (
-              <p
-                className={`text-sm ${
-                  isError ? "text-red-600" : "text-green-500"
-                }`}
-              >
-                {message}
-              </p>
-            )}
+
             <button
               type="submit"
               className="w-full py-2 bg-customPrimary text-white rounded-lg"

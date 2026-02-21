@@ -6,7 +6,6 @@ export default {
       fontFamily: {
         sans: ["Rubik", "sans-serif"],
         mainLogo: ["Satisfy", "sans-serif"],
-        heroHeading: ["Jersey 15", "sans-serif"],
       },
       colors: {
         customPrimary: "#522258",

@@ -1,13 +1,10 @@
-import axios from "axios";
-import UtilService from "./UtilService";
+import axiosInstance from "./utils/Interceptor";
 
 class AddressService {
-  static BASE_URL = `${UtilService.BASE_URL}/address`;
+  static BASE_URL = `${import.meta.env.VITE_BASE_URL}/address`;
 
   static saveAddress = async (body) => {
-    const response = await axios.post(`${this.BASE_URL}/save`, body, {
-      headers: UtilService.getHeader(),
-    });
+    const response = await axiosInstance.post(`${this.BASE_URL}/save`, body);
     return response.data;
   };
 }

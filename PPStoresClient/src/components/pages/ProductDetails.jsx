@@ -1,12 +1,13 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { useCart } from "../context/CartContext";
+import CartContext from "../context/CartContext";
 import { FaPlus, FaMinus, FaStar } from "react-icons/fa";
 import ProductService from "../../service/ProductService";
+import { cartTypes } from "../../service/utils/Constants";
 
 const ProductDetails = () => {
   const { productId } = useParams();
-  const { cart, dispatch } = useCart();
+  const { cart, dispatch } = useContext(CartContext);
   const [productDetails, setProductDetails] = useState(null);
 
   useEffect(() => {
@@ -24,13 +25,13 @@ const ProductDetails = () => {
 
   const addToCart = () => {
     if (productDetails) {
-      dispatch({ type: "ADD_ITEM", payload: productDetails });
+      dispatch({ type: cartTypes.ADD, payload: productDetails });
     }
   };
 
   const incrementItem = () => {
     if (productDetails) {
-      dispatch({ type: "INCREMENT_ITEM", payload: productDetails });
+      dispatch({ type: cartTypes.INCREMENT, payload: productDetails });
     }
   };
 
@@ -38,9 +39,9 @@ const ProductDetails = () => {
     if (productDetails) {
       const cartItem = cart.find((item) => item.id === productDetails.id);
       if (cartItem && cartItem.quantity > 1) {
-        dispatch({ type: "DECREMENT_ITEM", payload: productDetails });
+        dispatch({ type: cartTypes.DECREMENT, payload: productDetails });
       } else {
-        dispatch({ type: "REMOVE_ITEM", payload: productDetails });
+        dispatch({ type: cartTypes.REMOVE, payload: productDetails });
       }
     }
   };
@@ -69,11 +70,15 @@ const ProductDetails = () => {
           Category:{" "}
           <span className="font-medium">{productDetails.category.name}</span>
         </p>
-        <p className="text-xl font-semibold mb-4">
-          ${productDetails.price.toFixed(2)}
-        </p>
         <p className="text-sm mb-4">
-          <FaStar className="inline text-yellow-500" /> 4.5 (200 reviews)
+          Description:{" "}
+          <span className="font-medium">{productDetails.description}</span>
+        </p>
+        <p className="text-xl font-semibold mb-4">
+          ₹{productDetails.price.toFixed(2)}
+        </p>
+        <p className="text-sm mb-4 flex justify-center items-center gap-2">
+          <FaStar className="text-yellow-500" /> 4.5 (200 reviews)
         </p>
         <p className="text-sm mb-4">Viewed by 500 members</p>
         <p className="text-sm mb-4">Stock: 20 available</p>
