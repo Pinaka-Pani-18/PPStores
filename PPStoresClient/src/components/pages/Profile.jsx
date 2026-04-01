@@ -13,9 +13,11 @@ import {
 import UserService from "../../service/UserService";
 import ProfileOrderDetails from "../common/ProfileOrderDetails";
 import AddressModal from "../common/AddressModal";
+import OrderService from "../../service/OrderService";
 
 const Profile = () => {
   const [userInfo, setUserInfo] = useState(null);
+  const [orderByusers, setOrderByusers] = useState(null);
   const [address, setAddress] = useState({
     street: "",
     city: "",
@@ -34,13 +36,27 @@ const Profile = () => {
       const response = await UserService.getLoggedInUserInfo();
       setUserInfo(response.user);
       console.log(response.user);
+      console.log(response.user.orderItemList);
 
       setAddress(response.user.address);
     } catch (error) {
       setError(
         error.response?.data?.message ||
           error.message ||
-          "Unable to fetch user info"
+          "Unable to fetch user info",
+      );
+    }
+  };
+
+  const fetchOrdersByUser = async () => {
+    try {
+      const response = await OrderService.getAllOrdersByUser();
+      console.log(response);
+      console.log(response.orders);
+      setOrderByusers(response);
+    } catch (error) {
+      setError(
+        error.response?.data?.message || error.message || "Unable to orders",
       );
     }
   };
@@ -66,6 +82,7 @@ const Profile = () => {
 
   useEffect(() => {
     fetchUserInfo();
+    fetchOrdersByUser();
   }, []);
 
   if (!userInfo) {
@@ -152,9 +169,9 @@ const Profile = () => {
               <h2 className="text-lg md:text-2xl font-bold mb-6 flex items-center text-customPrimary">
                 <FaHistory className="mr-2" /> Order History
               </h2>
-              {userInfo.orderList ? (
+              {orderByusers.orderList ? (
                 <ul className="space-y-6">
-                  {userInfo.orderList.map((order) => (
+                  {orderByusers.orderList.map((order) => (
                     <li
                       key={order.id}
                       className="flex justify-between items-center bg-gray-100 p-4 rounded-lg shadow-sm"
