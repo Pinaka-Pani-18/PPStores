@@ -62,35 +62,25 @@ public class OrderServiceImpl implements OrderService {
             orderItem.setQuantity(orderItemRequest.getQuantity());
             
             BigDecimal totalPriceWithoutTax = product.getPrice().multiply(BigDecimal.valueOf(orderItemRequest.getQuantity()));
-            BigDecimal taxAmount = totalPriceWithoutTax.multiply(BigDecimal.valueOf(0.10));
-            BigDecimal totalPriceWithTax = totalPriceWithoutTax.add(taxAmount);
-            BigDecimal totalPriceWithOtherCharges = totalPriceWithTax.add(BigDecimal.valueOf(5));
-            orderItem.setPrice(totalPriceWithOtherCharges);
-//            orderItem.setPrice(product.getPrice());
+            orderItem.setPrice(totalPriceWithoutTax);
             orderItem.setStatus(OrderStatus.PENDING);
             orderItem.setUser(user);
 
             orderItemList.add(orderItem);
         }
-
-//        BigDecimal totalPrice;
-//        if (orderRequest.getTotalPrice() != null && orderRequest.getTotalPrice().compareTo(BigDecimal.ZERO) > 0) {
-//            totalPrice = orderRequest.getTotalPrice();
-//        } else {
-//            totalPrice = BigDecimal.ZERO;
-//            for (OrderItem orderItem : orderItemList) {
-//                totalPrice = totalPrice.add(orderItem.getPrice());
-//            }
-//        }
         
         BigDecimal totalPrice = BigDecimal.ZERO;
         for (OrderItem orderItem : orderItemList) {
         	totalPrice = totalPrice.add(orderItem.getPrice());
         }
+
+        BigDecimal taxAmount = totalPrice.multiply(BigDecimal.valueOf(0.10));
+        BigDecimal totalPriceWithTax = totalPrice.add(taxAmount);
+        BigDecimal totalPriceWithOtherCharges = totalPriceWithTax.add(BigDecimal.valueOf(5));
         
         Order order = new Order();
         order.setOrderItemList(orderItemList);
-        order.setTotalPrice(totalPrice);
+        order.setTotalPrice(totalPriceWithOtherCharges);
         order.setUser(user);
         order.setStatus(OrderStatus.PENDING);
 
