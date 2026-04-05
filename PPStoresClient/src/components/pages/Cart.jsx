@@ -7,6 +7,7 @@ import UserService from "../../service/UserService";
 import { cartTypes } from "../../service/utils/Constants";
 import { toast } from "react-toastify";
 import { useContext } from "react";
+import PaymentService from "../../service/PaymentService";
 
 const Cart = () => {
   const { cart, dispatch } = useContext(CartContext);
@@ -27,37 +28,25 @@ const Cart = () => {
 
   const totalPrice = cart.reduce(
     (total, item) => total + item.price * item.quantity,
-    0
+    0,
   );
 
+  const totalPriceWithTaxAndCharges = totalPrice + totalPrice * 0.1 + 5;
+
   const handleCheckout = async () => {
-    if (!UtilService.isAuthenticated()) {
-      toast.warn("You need to login first before you can place an order");
-      navigate("/login");
-      return;
-    }
-
-    const response = await UserService.getLoggedInUserInfo();
-
-    if (!response.user.address) {
-      toast.warn("You should add address first before placing an order");
-      navigate("/profile");
-      return;
-    }
-
     const orderItems = cart.map((item) => ({
       productId: item.id,
       quantity: item.quantity,
     }));
 
     const orderRequest = {
-      totalPrice,
+      totalPriceWithTaxAndCharges,
       items: orderItems,
     };
 
     try {
       const response = await OrderService.createOrder(orderRequest);
-      toast.success(response.message);
+      // toast.success(response.message);
 
       if (response.status === 200) {
         dispatch({ type: cartTypes.CLEAR });
@@ -66,13 +55,80 @@ const Cart = () => {
       toast.error(
         error.response?.data?.message ||
           error.message ||
-          "Failed to place an order"
+          "Failed to place an order",
       );
     }
   };
 
   const removeItem = (product) => {
     dispatch({ type: "REMOVE_ITEM", payload: product });
+  };
+
+  const handlePayment = async () => {
+    if (!UtilService.isAuthenticated()) {
+      toast.warn("You need to login first before you can place an order");
+      navigate("/login");
+      return;
+    }
+
+    const userResponse = await UserService.getLoggedInUserInfo();
+
+    if (!userResponse.user.address) {
+      toast.warn("You should add address first before placing an order");
+      navigate("/profile");
+      return;
+    }
+
+    const orderData = await PaymentService.createOrder({
+      amount: totalPriceWithTaxAndCharges,
+    });
+    console.log(orderData);
+
+    const options = {
+      key: `${import.meta.env.VITE_RAZORPAY_KEY}`,
+      amount: totalPriceWithTaxAndCharges,
+      currency: "INR",
+      name: "PP Stores",
+      description: "Order Payment",
+      order_id: orderData.id,
+
+      handler: async function (response) {
+        handleCheckout();
+        toast.success(
+          "Payment Successful! Thank You for purchasing from PP Stores 😊",
+        );
+      },
+
+      modal: {
+        ondismiss: function () {
+          toast.info("Payment cancelled by user");
+        },
+      },
+
+      prefill: {
+        name: userResponse.user.name,
+        email: userResponse.user.email,
+        contact: userResponse.user.phoneNumber,
+      },
+
+      readonly: {
+        email: true,
+        contact: true,
+      },
+
+      theme: {
+        color: "#3399cc",
+      },
+    };
+
+    const rzp = new window.Razorpay(options);
+
+    rzp.on("payment.failed", function (response) {
+      console.log(response.error);
+      toast.error("Payment failed ❌ Please try again");
+    });
+
+    rzp.open();
   };
 
   return (
@@ -148,7 +204,7 @@ const Cart = () => {
               </h3>
               <button
                 className="checkout-button bg-customPrimary text-white px-6 py-3 rounded-lg mt-4 w-full"
-                onClick={handleCheckout}
+                onClick={handlePayment}
               >
                 Checkout
               </button>
